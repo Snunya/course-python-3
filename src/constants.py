@@ -14,17 +14,26 @@ ZERO_VALUE = 0
 ONE_VALUE = 1
 EXIT_SUCCESS = 0
 CLIENT_TIMEOUT_SEC = 10
+SSE_KEEPALIVE_SEC = 1.0
+SSE_DEFAULT_TIMEOUT_SEC = 15.0
+SSE_STREAM_CHUNK_SIZE = 1
 
 HEADER_CONTENT_TYPE = "Content-Type"
 HEADER_ACCEPT = "Accept"
 HEADER_LANGUAGE = "Accept-Language"
 HEADER_CONTENT_LEN = "Content-Length"
+HEADER_CACHE_CONTROL = "Cache-Control"
 
 MEDIA_JSON = "application/json"
+MEDIA_SSE = "text/event-stream"
+CACHE_NO_CACHE = "no-cache"
 LANG_EN = "en"
 
 STAGE_DONE = "done"
 STAGE_ERROR = "error"
+
+EVENT_CONNECTED = "connected"
+EVENT_RESPONSE = "response"
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8080

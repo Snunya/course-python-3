@@ -10,12 +10,14 @@ import threading
 import time
 from typing import Any
 from src.constants import (
+    EVENT_RESPONSE,
     EXIT_SUCCESS,
     SECONDS_PER_MINUTE,
     STAGE_DONE,
     STAGE_ERROR,
     ZERO_VALUE,
 )
+from src.events import EventBroker
 from src.storage.base import BaseStorage
 
 
@@ -75,16 +77,18 @@ class BackgroundWorker:
         storage: BaseStorage,
         poll_interval_minutes: float,
         stop_event: threading.Event | None = None,
+        broker: EventBroker | None = None,
     ):
-        """Initializes worker state and stdout logger."""
+        """Initializes worker state, stdout logger, and SSE broker."""
         self.storage = storage
         self.poll_interval_minutes = poll_interval_minutes
         self.last_update = ZERO_VALUE
         self.stop_event = stop_event or threading.Event()
+        self.broker = broker
         self.logger = create_stdout_logger()
 
     def _process_single_instruction(self, inst: dict[str, Any]) -> None:
-        """Runs CLI utility for one instruction and saves Response."""
+        """Runs CLI utility, saves Response, and publishes SSE event."""
         uid = inst["uid"]
         payload = inst["payload"]
         self.logger.info(
@@ -111,6 +115,8 @@ class BackgroundWorker:
             saved["uid"],
             uid,
         )
+        if self.broker is not None:
+            self.broker.publish(EVENT_RESPONSE, saved)
 
     def run_once(self) -> int:
         """Executes single iteration of UML sequence loop."""
